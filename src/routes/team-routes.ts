@@ -5,6 +5,7 @@ import { auth } from "@/middlewares/auth"
 import { validationSchema } from "@/middlewares/validation-schema"
 import { verifyUserRole } from "@/middlewares/verify-user-role"
 import { createTeamSchema } from "@/schemas/create-team-schema"
+import { deleteTeamSchema } from "@/schemas/delete-team-schema"
 import {
   updateTeamBodySchema,
   updateTeamParamsSchema,
@@ -28,4 +29,11 @@ teamRoutes.put(
     params: updateTeamParamsSchema,
   }),
   teamController.update,
+)
+teamRoutes.delete(
+  "/:teamId",
+  validationSchema({
+    params: deleteTeamSchema,
+  }),
+  teamController.remove,
 )
