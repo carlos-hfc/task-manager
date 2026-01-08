@@ -11,6 +11,7 @@ export const teamRoutes = Router()
 const teamController = new TeamController()
 
 teamRoutes.use(auth, verifyUserRole("admin"))
+teamRoutes.get("/", teamController.index)
 teamRoutes.post(
   "/",
   validationSchema({ body: createTeamSchema }),
