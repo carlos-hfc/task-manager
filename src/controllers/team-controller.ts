@@ -12,6 +12,7 @@ import {
   removeTeamMemberBodySchema,
   removeTeamMemberParamsSchema,
 } from "@/schemas/remove-member-team-schema"
+import { showTeamMembersSchema } from "@/schemas/show-team-members-schema"
 import {
   updateTeamBodySchema,
   updateTeamParamsSchema,
@@ -31,6 +32,55 @@ export class TeamController {
     })
 
     return response.json(teams)
+  }
+
+  async show(
+    request: Request<z.infer<typeof showTeamMembersSchema>>,
+    response: Response,
+  ) {
+    const { teamId } = request.params
+
+    const team = await prisma.team.findUnique({
+      where: {
+        id: teamId,
+        teamMembers: {
+          some: {
+            userId: request.user!.id,
+          },
+        },
+      },
+      include: {
+        teamMembers: {
+          include: {
+            user: {
+              select: {
+                name: true,
+                email: true,
+              },
+            },
+          },
+        },
+      },
+    })
+
+    if (!team) {
+      throw new AppError("Team not found", 404)
+    }
+
+    return response.json({
+      id: team.id,
+      name: team.name,
+      description: team.description,
+      createdAt: team.createdAt,
+      updatedAt: team.updatedAt,
+      members: team.teamMembers.map(item => ({
+        id: item.id,
+        teamId: item.teamId,
+        memberId: item.userId,
+        memberName: item.user.name,
+        memberEmail: item.user.email,
+      })),
+    })
   }
 
   async create(

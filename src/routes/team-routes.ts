@@ -14,6 +14,7 @@ import {
   removeTeamMemberBodySchema,
   removeTeamMemberParamsSchema,
 } from "@/schemas/remove-member-team-schema"
+import { showTeamMembersSchema } from "@/schemas/show-team-members-schema"
 import {
   updateTeamBodySchema,
   updateTeamParamsSchema,
@@ -25,6 +26,13 @@ const teamController = new TeamController()
 
 teamRoutes.use(auth, verifyUserRole("admin"))
 teamRoutes.get("/", teamController.index)
+teamRoutes.get(
+  "/:teamId",
+  validationSchema({
+    params: showTeamMembersSchema,
+  }),
+  teamController.show,
+)
 teamRoutes.post(
   "/",
   validationSchema({ body: createTeamSchema }),
