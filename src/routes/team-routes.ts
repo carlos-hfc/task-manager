@@ -1,5 +1,6 @@
 import { Router } from "express"
 
+import { TaskController } from "@/controllers/task-controller"
 import { TeamController } from "@/controllers/team-controller"
 import { auth } from "@/middlewares/auth"
 import { validationSchema } from "@/middlewares/validation-schema"
@@ -8,6 +9,10 @@ import {
   addTeamMemberBodySchema,
   addTeamMemberParamsSchema,
 } from "@/schemas/add-member-team-schema"
+import {
+  createTaskBodySchema,
+  createTaskParamsSchema,
+} from "@/schemas/create-task-schema"
 import { createTeamSchema } from "@/schemas/create-team-schema"
 import { deleteTeamSchema } from "@/schemas/delete-team-schema"
 import {
@@ -23,11 +28,13 @@ import {
 export const teamRoutes = Router()
 
 const teamController = new TeamController()
+const taskController = new TaskController()
 
-teamRoutes.use(auth, verifyUserRole("admin"))
-teamRoutes.get("/", teamController.index)
+teamRoutes.use(auth)
+teamRoutes.get("/", verifyUserRole("admin"), teamController.index)
 teamRoutes.get(
   "/:teamId",
+  verifyUserRole("admin"),
   validationSchema({
     params: showTeamMembersSchema,
   }),
@@ -35,11 +42,13 @@ teamRoutes.get(
 )
 teamRoutes.post(
   "/",
+  verifyUserRole("admin"),
   validationSchema({ body: createTeamSchema }),
   teamController.create,
 )
 teamRoutes.put(
   "/:teamId",
+  verifyUserRole("admin"),
   validationSchema({
     body: updateTeamBodySchema,
     params: updateTeamParamsSchema,
@@ -48,6 +57,7 @@ teamRoutes.put(
 )
 teamRoutes.delete(
   "/:teamId",
+  verifyUserRole("admin"),
   validationSchema({
     params: deleteTeamSchema,
   }),
@@ -55,6 +65,7 @@ teamRoutes.delete(
 )
 teamRoutes.patch(
   "/:teamId/add-member",
+  verifyUserRole("admin"),
   validationSchema({
     params: addTeamMemberParamsSchema,
     body: addTeamMemberBodySchema,
@@ -63,9 +74,19 @@ teamRoutes.patch(
 )
 teamRoutes.patch(
   "/:teamId/remove-member",
+  verifyUserRole("admin"),
   validationSchema({
     params: removeTeamMemberParamsSchema,
     body: removeTeamMemberBodySchema,
   }),
   teamController.removeMember,
+)
+teamRoutes.post(
+  "/:teamId/tasks",
+  verifyUserRole("admin", "member"),
+  validationSchema({
+    params: createTaskParamsSchema,
+    body: createTaskBodySchema,
+  }),
+  taskController.create,
 )
