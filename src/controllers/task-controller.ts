@@ -10,6 +10,10 @@ import {
   getTasksParamsSchema,
   getTasksQuerySchema,
 } from "@/schemas/get-tasks-schema"
+import {
+  updateTaskBodySchema,
+  updateTaskParamsSchema,
+} from "@/schemas/update-task-schema"
 import { AppError } from "@/utils/app-error"
 
 export class TaskController {
@@ -53,6 +57,7 @@ export class TaskController {
     }
 
     const { description, priority, title } = request.body
+    const { id, role } = request.getCurrentUser
 
     const { id: taskId } = await prisma.task.create({
       data: {
@@ -60,9 +65,54 @@ export class TaskController {
         priority,
         teamId,
         title,
+        assignedId: role === "member" ? id : undefined,
       },
     })
 
     return response.status(201).json({ taskId })
+  }
+
+  async update(
+    request: Request<
+      z.infer<typeof updateTaskParamsSchema>,
+      object,
+      z.infer<typeof updateTaskBodySchema>
+    >,
+    response: Response,
+  ) {
+    const { teamId, taskId } = request.params
+
+    const task = await prisma.task.findUnique({
+      where: {
+        id: taskId,
+        teamId,
+      },
+    })
+
+    if (!task) {
+      throw new AppError("Task not found", 404)
+    }
+
+    if (task.status === "completed") {
+      throw new AppError("Completed tasks cannot be updated")
+    }
+
+    const { description, priority, title, assignedId } = request.body
+    const { role } = request.getCurrentUser
+
+    await prisma.task.update({
+      where: {
+        id: taskId,
+        teamId,
+      },
+      data: {
+        description,
+        priority,
+        title,
+        assignedId: role === "admin" ? assignedId : undefined,
+      },
+    })
+
+    return response.sendStatus(204)
   }
 }

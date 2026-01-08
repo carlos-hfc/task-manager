@@ -3,6 +3,7 @@ import { Router } from "express"
 import { TaskController } from "@/controllers/task-controller"
 import { TeamController } from "@/controllers/team-controller"
 import { auth } from "@/middlewares/auth"
+import { getCurrentUser } from "@/middlewares/get-current-user"
 import { validationSchema } from "@/middlewares/validation-schema"
 import { verifyUserRole } from "@/middlewares/verify-user-role"
 import {
@@ -24,6 +25,10 @@ import {
   removeTeamMemberParamsSchema,
 } from "@/schemas/remove-member-team-schema"
 import { showTeamMembersSchema } from "@/schemas/show-team-members-schema"
+import {
+  updateTaskBodySchema,
+  updateTaskParamsSchema,
+} from "@/schemas/update-task-schema"
 import {
   updateTeamBodySchema,
   updateTeamParamsSchema,
@@ -88,6 +93,7 @@ teamRoutes.patch(
 teamRoutes.post(
   "/:teamId/tasks",
   verifyUserRole("admin", "member"),
+  getCurrentUser,
   validationSchema({
     params: createTaskParamsSchema,
     body: createTaskBodySchema,
@@ -102,4 +108,14 @@ teamRoutes.get(
     query: getTasksQuerySchema,
   }),
   taskController.index,
+)
+teamRoutes.put(
+  "/:teamId/tasks/:taskId",
+  verifyUserRole("admin", "member"),
+  getCurrentUser,
+  validationSchema({
+    params: updateTaskParamsSchema,
+    body: updateTaskBodySchema,
+  }),
+  taskController.update,
 )

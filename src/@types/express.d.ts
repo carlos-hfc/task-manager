@@ -4,5 +4,11 @@ declare namespace Express {
       id: string
       role: UserRole
     }
+    getCurrentUser: {
+      id: string
+      name: string
+      email: string
+      role: UserRole
+    }
   }
 }
