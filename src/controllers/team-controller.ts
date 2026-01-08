@@ -3,6 +3,11 @@ import z from "zod"
 
 import { prisma } from "@/lib/prisma"
 import { createTeamSchema } from "@/schemas/create-team-schema"
+import {
+  updateTeamBodySchema,
+  updateTeamParamsSchema,
+} from "@/schemas/update-team-schema"
+import { AppError } from "@/utils/app-error"
 
 export class TeamController {
   async index(request: Request, response: Response) {
@@ -38,5 +43,50 @@ export class TeamController {
     })
 
     return response.status(201).json({ teamId })
+  }
+
+  async update(
+    request: Request<
+      z.infer<typeof updateTeamParamsSchema>,
+      object,
+      z.infer<typeof updateTeamBodySchema>
+    >,
+    response: Response,
+  ) {
+    const { teamId } = request.params
+
+    const team = await prisma.team.findUnique({
+      where: {
+        id: teamId,
+        teamMembers: {
+          some: {
+            userId: request.user!.id,
+          },
+        },
+      },
+    })
+
+    if (!team) {
+      throw new AppError("Team not found", 404)
+    }
+
+    const { description, name } = request.body
+
+    await prisma.team.update({
+      where: {
+        id: teamId,
+        teamMembers: {
+          some: {
+            userId: request.user!.id,
+          },
+        },
+      },
+      data: {
+        name,
+        description,
+      },
+    })
+
+    return response.sendStatus(204)
   }
 }
