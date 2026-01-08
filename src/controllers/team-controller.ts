@@ -1,0 +1,28 @@
+import { Request, Response } from "express"
+import z from "zod"
+
+import { prisma } from "@/lib/prisma"
+import { createTeamSchema } from "@/schemas/create-team-schema"
+
+export class TeamController {
+  async create(
+    request: Request<object, object, z.infer<typeof createTeamSchema>>,
+    response: Response,
+  ) {
+    const { description, name } = request.body
+
+    const { id: teamId } = await prisma.team.create({
+      data: {
+        name,
+        description,
+        teamMembers: {
+          create: {
+            userId: request.user!.id,
+          },
+        },
+      },
+    })
+
+    return response.status(201).json({ teamId })
+  }
+}
