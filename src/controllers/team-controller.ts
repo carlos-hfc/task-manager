@@ -56,6 +56,7 @@ export class TeamController {
               select: {
                 name: true,
                 email: true,
+                role: true,
               },
             },
           },
@@ -79,6 +80,7 @@ export class TeamController {
         memberId: item.userId,
         memberName: item.user.name,
         memberEmail: item.user.email,
+        memberRole: item.user.role,
       })),
     })
   }
@@ -215,6 +217,7 @@ export class TeamController {
     const user = await prisma.user.findUnique({
       where: {
         email,
+        role: "member",
       },
     })
 
