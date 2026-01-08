@@ -71,13 +71,13 @@ model Task {
   id          String       @id @default(uuid())
   title       String
   description String
-  status      TaskStatus
-  priority    TaskPriority
+  status      TaskStatus   @default(pending)
+  priority    TaskPriority @default(low)
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt
 
-  assignedTo User   @relation(fields: [assignedId], references: [id])
-  assignedId String
+  assignedTo User?   @relation(fields: [assignedId], references: [id])
+  assignedId String?
 
   team   Team   @relation(fields: [teamId], references: [id])
   teamId String
