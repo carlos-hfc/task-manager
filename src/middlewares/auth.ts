@@ -2,10 +2,11 @@ import { NextFunction, Request, Response } from "express"
 import { verify } from "jsonwebtoken"
 
 import { env } from "@/env"
+import { UserRole } from "@/generated/prisma/enums"
 import { AppError } from "@/utils/app-error"
 
 interface TokenPayload {
-  role: string
+  role: UserRole
   sub: string
 }
 
