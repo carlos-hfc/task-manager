@@ -4,6 +4,10 @@ import { TeamController } from "@/controllers/team-controller"
 import { auth } from "@/middlewares/auth"
 import { validationSchema } from "@/middlewares/validation-schema"
 import { verifyUserRole } from "@/middlewares/verify-user-role"
+import {
+  addTeamMemberBodySchema,
+  addTeamMemberParamsSchema,
+} from "@/schemas/add-member-team-schema"
 import { createTeamSchema } from "@/schemas/create-team-schema"
 import { deleteTeamSchema } from "@/schemas/delete-team-schema"
 import {
@@ -36,4 +40,12 @@ teamRoutes.delete(
     params: deleteTeamSchema,
   }),
   teamController.remove,
+)
+teamRoutes.patch(
+  "/:teamId/add-member",
+  validationSchema({
+    params: addTeamMemberParamsSchema,
+    body: addTeamMemberBodySchema,
+  }),
+  teamController.addMember,
 )

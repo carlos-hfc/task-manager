@@ -2,6 +2,10 @@ import { Request, Response } from "express"
 import z from "zod"
 
 import { prisma } from "@/lib/prisma"
+import {
+  addTeamMemberBodySchema,
+  addTeamMemberParamsSchema,
+} from "@/schemas/add-member-team-schema"
 import { createTeamSchema } from "@/schemas/create-team-schema"
 import { deleteTeamSchema } from "@/schemas/delete-team-schema"
 import {
@@ -122,5 +126,65 @@ export class TeamController {
     })
 
     return response.sendStatus(204)
+  }
+
+  async addMember(
+    request: Request<
+      z.infer<typeof addTeamMemberParamsSchema>,
+      object,
+      z.infer<typeof addTeamMemberBodySchema>
+    >,
+    response: Response,
+  ) {
+    const { teamId } = request.params
+
+    const team = await prisma.team.findUnique({
+      where: {
+        id: teamId,
+        teamMembers: {
+          some: {
+            userId: request.user!.id,
+          },
+        },
+      },
+      include: {
+        teamMembers: true,
+      },
+    })
+
+    if (!team) {
+      throw new AppError("Team not found", 404)
+    }
+
+    const { email } = request.body
+
+    const user = await prisma.user.findUnique({
+      where: {
+        email,
+      },
+    })
+
+    if (!user) {
+      throw new AppError("User not found", 404)
+    }
+
+    if (team.teamMembers.some(item => item.userId === user.id)) {
+      throw new AppError("This user is already part of the team")
+    }
+
+    await prisma.team.update({
+      where: {
+        id: teamId,
+      },
+      data: {
+        teamMembers: {
+          create: {
+            userId: user.id,
+          },
+        },
+      },
+    })
+
+    return response.json()
   }
 }
