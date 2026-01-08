@@ -16,6 +16,10 @@ import {
 import { createTeamSchema } from "@/schemas/create-team-schema"
 import { deleteTeamSchema } from "@/schemas/delete-team-schema"
 import {
+  getTasksParamsSchema,
+  getTasksQuerySchema,
+} from "@/schemas/get-tasks-schema"
+import {
   removeTeamMemberBodySchema,
   removeTeamMemberParamsSchema,
 } from "@/schemas/remove-member-team-schema"
@@ -89,4 +93,13 @@ teamRoutes.post(
     body: createTaskBodySchema,
   }),
   taskController.create,
+)
+teamRoutes.get(
+  "/:teamId/tasks",
+  verifyUserRole("admin", "member"),
+  validationSchema({
+    params: getTasksParamsSchema,
+    query: getTasksQuerySchema,
+  }),
+  taskController.index,
 )
