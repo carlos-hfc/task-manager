@@ -6,6 +6,7 @@ import {
   createTaskBodySchema,
   createTaskParamsSchema,
 } from "@/schemas/create-task-schema"
+import { deleteTaskSchema } from "@/schemas/delete-task-schema"
 import {
   getTasksParamsSchema,
   getTasksQuerySchema,
@@ -110,6 +111,35 @@ export class TaskController {
         priority,
         title,
         assignedId: role === "admin" ? assignedId : undefined,
+      },
+    })
+
+    return response.sendStatus(204)
+  }
+
+  async remove(
+    request: Request<z.infer<typeof deleteTaskSchema>>,
+    response: Response,
+  ) {
+    const { teamId, taskId } = request.params
+
+    const task = await prisma.task.findUnique({
+      where: {
+        id: taskId,
+        teamId,
+      },
+    })
+
+    if (!task) {
+      throw new AppError("Team not found", 404)
+    }
+
+    await prisma.taskHistory.deleteMany({
+      where: { taskId },
+    })
+    await prisma.task.delete({
+      where: {
+        id: taskId,
       },
     })
 
