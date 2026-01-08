@@ -11,6 +11,10 @@ import {
 import { createTeamSchema } from "@/schemas/create-team-schema"
 import { deleteTeamSchema } from "@/schemas/delete-team-schema"
 import {
+  removeTeamMemberBodySchema,
+  removeTeamMemberParamsSchema,
+} from "@/schemas/remove-member-team-schema"
+import {
   updateTeamBodySchema,
   updateTeamParamsSchema,
 } from "@/schemas/update-team-schema"
@@ -48,4 +52,12 @@ teamRoutes.patch(
     body: addTeamMemberBodySchema,
   }),
   teamController.addMember,
+)
+teamRoutes.patch(
+  "/:teamId/remove-member",
+  validationSchema({
+    params: removeTeamMemberParamsSchema,
+    body: removeTeamMemberBodySchema,
+  }),
+  teamController.removeMember,
 )

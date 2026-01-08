@@ -9,6 +9,10 @@ import {
 import { createTeamSchema } from "@/schemas/create-team-schema"
 import { deleteTeamSchema } from "@/schemas/delete-team-schema"
 import {
+  removeTeamMemberBodySchema,
+  removeTeamMemberParamsSchema,
+} from "@/schemas/remove-member-team-schema"
+import {
   updateTeamBodySchema,
   updateTeamParamsSchema,
 } from "@/schemas/update-team-schema"
@@ -186,5 +190,59 @@ export class TeamController {
     })
 
     return response.json()
+  }
+
+  async removeMember(
+    request: Request<
+      z.infer<typeof removeTeamMemberParamsSchema>,
+      object,
+      z.infer<typeof removeTeamMemberBodySchema>
+    >,
+    response: Response,
+  ) {
+    const { teamId } = request.params
+
+    const team = await prisma.team.findUnique({
+      where: {
+        id: teamId,
+        teamMembers: {
+          some: {
+            userId: request.user!.id,
+          },
+        },
+      },
+      include: {
+        teamMembers: true,
+      },
+    })
+
+    if (!team) {
+      throw new AppError("Team not found", 404)
+    }
+
+    const { userId } = request.body
+
+    const user = await prisma.user.findUnique({
+      where: {
+        id: userId,
+      },
+    })
+
+    if (!user) {
+      throw new AppError("User not found", 404)
+    }
+
+    if (team.teamMembers.every(item => item.userId !== user.id)) {
+      throw new AppError("This user is not part of the team")
+    }
+
+    await prisma.teamMembers.deleteMany({
+      where: {
+        userId,
+        teamId,
+      },
+    })
+
+    return response.sendStatus(204)
   }
 }
