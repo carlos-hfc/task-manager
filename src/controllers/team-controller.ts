@@ -266,6 +266,7 @@ export class TeamController {
       },
       include: {
         teamMembers: true,
+        tasks: true,
       },
     })
 
@@ -287,6 +288,14 @@ export class TeamController {
 
     if (team.teamMembers.every(item => item.userId !== user.id)) {
       throw new AppError("This user is not part of the team")
+    }
+
+    if (
+      team.tasks.some(
+        item => item.assignedId === user.id && item.status !== "completed",
+      )
+    ) {
+      throw new AppError("You cannot remove a member with assigned tasks")
     }
 
     await prisma.teamMembers.deleteMany({
