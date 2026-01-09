@@ -4,7 +4,7 @@
   "main": "index.js",
   "scripts": {
     "dev": "tsx watch --env-file .env src/server.ts",
-    "test": "dotenv -e .env vitest"
+    "test": "dotenv -e .env.test vitest"
   },
   "license": "ISC",
   "dependencies": {

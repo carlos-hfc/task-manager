@@ -8,5 +8,5 @@ const adapter = new PrismaPg({
 })
 export const prisma = new PrismaClient({
   adapter,
-  log: ["query"],
+  log: env.NODE_ENV === "dev" ? ["query"] : undefined,
 })
