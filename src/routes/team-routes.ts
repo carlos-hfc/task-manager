@@ -35,6 +35,10 @@ import {
   updateTaskParamsSchema,
 } from "@/schemas/update-task-schema"
 import {
+  updateTaskStatusBodySchema,
+  updateTaskStatusParamsSchema,
+} from "@/schemas/update-task-status-schema"
+import {
   updateTeamBodySchema,
   updateTeamParamsSchema,
 } from "@/schemas/update-team-schema"
@@ -139,4 +143,14 @@ teamRoutes.patch(
     body: assignTaskBodySchema,
   }),
   taskController.toggleAssign,
+)
+teamRoutes.patch(
+  "/:teamId/tasks/:taskId/status",
+  verifyUserRole("admin", "member"),
+  getCurrentUser,
+  validationSchema({
+    params: updateTaskStatusParamsSchema,
+    body: updateTaskStatusBodySchema,
+  }),
+  taskController.updateStatus,
 )

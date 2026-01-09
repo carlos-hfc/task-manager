@@ -19,6 +19,10 @@ import {
   updateTaskBodySchema,
   updateTaskParamsSchema,
 } from "@/schemas/update-task-schema"
+import {
+  updateTaskStatusBodySchema,
+  updateTaskStatusParamsSchema,
+} from "@/schemas/update-task-status-schema"
 import { AppError } from "@/utils/app-error"
 
 export class TaskController {
@@ -71,6 +75,13 @@ export class TaskController {
         teamId,
         title,
         assignedId: role === "member" ? id : undefined,
+        taskHistories: {
+          create: {
+            changedById: id,
+            newStatus: "pending",
+            oldStatus: "pending",
+          },
+        },
       },
     })
 
@@ -182,6 +193,67 @@ export class TaskController {
       },
       data: {
         assignedId,
+      },
+    })
+
+    return response.sendStatus(204)
+  }
+
+  async updateStatus(
+    request: Request<
+      z.infer<typeof updateTaskStatusParamsSchema>,
+      object,
+      z.infer<typeof updateTaskStatusBodySchema>
+    >,
+    response: Response,
+  ) {
+    const { teamId, taskId } = request.params
+
+    const task = await prisma.task.findUnique({
+      where: {
+        id: taskId,
+        teamId,
+      },
+    })
+
+    if (!task) {
+      throw new AppError("Task not found", 404)
+    }
+
+    if (!task.assignedId) {
+      throw new AppError("You cannot change task status without assigner")
+    }
+
+    if (task.status === "completed") {
+      throw new AppError("Completed tasks cannot be updated")
+    }
+
+    const { id, role } = request.getCurrentUser
+
+    if (role === "member" && task.assignedId !== id) {
+      throw new AppError("You don't have permission to change this task status")
+    }
+
+    const { status } = request.body
+
+    if (task.status === status) {
+      return response.sendStatus(204)
+    }
+
+    await prisma.task.update({
+      where: {
+        id: taskId,
+        teamId,
+      },
+      data: {
+        status,
+        taskHistories: {
+          create: {
+            changedById: request.user!.id,
+            newStatus: status,
+            oldStatus: task.status,
+          },
+        },
       },
     })
 
