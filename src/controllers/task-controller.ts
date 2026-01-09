@@ -185,7 +185,13 @@ export class TaskController {
       throw new AppError("Completed tasks cannot be updated")
     }
 
+    const { id, role } = request.getCurrentUser
+
     const { assignedId } = request.body
+
+    if (role === "member" && assignedId !== id) {
+      throw new AppError("You are not allowed to assign tasks to other members")
+    }
 
     await prisma.task.update({
       where: {
@@ -232,7 +238,7 @@ export class TaskController {
     const { id, role } = request.getCurrentUser
 
     if (role === "member" && task.assignedId !== id) {
-      throw new AppError("You don't have permission to change this task status")
+      throw new AppError("You are not allowed to change this task status")
     }
 
     const { status } = request.body

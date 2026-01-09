@@ -139,6 +139,7 @@ teamRoutes.delete(
 teamRoutes.patch(
   "/:teamId/tasks/:taskId/assign",
   verifyUserRole("admin", "member"),
+  getCurrentUser,
   validationSchema({
     params: assignTaskParamsSchema,
     body: assignTaskBodySchema,
