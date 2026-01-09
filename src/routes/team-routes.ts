@@ -11,6 +11,10 @@ import {
   addTeamMemberParamsSchema,
 } from "@/schemas/add-member-team-schema"
 import {
+  assignTaskBodySchema,
+  assignTaskParamsSchema,
+} from "@/schemas/assign-task-schema"
+import {
   createTaskBodySchema,
   createTaskParamsSchema,
 } from "@/schemas/create-task-schema"
@@ -113,7 +117,6 @@ teamRoutes.get(
 teamRoutes.put(
   "/:teamId/tasks/:taskId",
   verifyUserRole("admin", "member"),
-  getCurrentUser,
   validationSchema({
     params: updateTaskParamsSchema,
     body: updateTaskBodySchema,
@@ -123,9 +126,17 @@ teamRoutes.put(
 teamRoutes.delete(
   "/:teamId/tasks/:taskId",
   verifyUserRole("admin"),
-  getCurrentUser,
   validationSchema({
     params: deleteTaskSchema,
   }),
   taskController.remove,
+)
+teamRoutes.patch(
+  "/:teamId/tasks/:taskId/assign",
+  verifyUserRole("admin", "member"),
+  validationSchema({
+    params: assignTaskParamsSchema,
+    body: assignTaskBodySchema,
+  }),
+  taskController.toggleAssign,
 )

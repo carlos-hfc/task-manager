@@ -3,6 +3,10 @@ import z from "zod"
 
 import { prisma } from "@/lib/prisma"
 import {
+  assignTaskBodySchema,
+  assignTaskParamsSchema,
+} from "@/schemas/assign-task-schema"
+import {
   createTaskBodySchema,
   createTaskParamsSchema,
 } from "@/schemas/create-task-schema"
@@ -98,8 +102,7 @@ export class TaskController {
       throw new AppError("Completed tasks cannot be updated")
     }
 
-    const { description, priority, title, assignedId } = request.body
-    const { role } = request.getCurrentUser
+    const { description, priority, title } = request.body
 
     await prisma.task.update({
       where: {
@@ -110,7 +113,6 @@ export class TaskController {
         description,
         priority,
         title,
-        assignedId: role === "admin" ? assignedId : undefined,
       },
     })
 
@@ -131,7 +133,7 @@ export class TaskController {
     })
 
     if (!task) {
-      throw new AppError("Team not found", 404)
+      throw new AppError("Task not found", 404)
     }
 
     await prisma.taskHistory.deleteMany({
@@ -140,6 +142,46 @@ export class TaskController {
     await prisma.task.delete({
       where: {
         id: taskId,
+      },
+    })
+
+    return response.sendStatus(204)
+  }
+
+  async toggleAssign(
+    request: Request<
+      z.infer<typeof assignTaskParamsSchema>,
+      object,
+      z.infer<typeof assignTaskBodySchema>
+    >,
+    response: Response,
+  ) {
+    const { taskId, teamId } = request.params
+
+    const task = await prisma.task.findUnique({
+      where: {
+        id: taskId,
+        teamId,
+      },
+    })
+
+    if (!task) {
+      throw new AppError("Task not found", 404)
+    }
+
+    if (task.status === "completed") {
+      throw new AppError("Completed tasks cannot be updated")
+    }
+
+    const { assignedId } = request.body
+
+    await prisma.task.update({
+      where: {
+        id: taskId,
+        teamId,
+      },
+      data: {
+        assignedId,
       },
     })
 
