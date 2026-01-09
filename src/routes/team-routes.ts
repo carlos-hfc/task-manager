@@ -21,6 +21,7 @@ import {
 import { createTeamSchema } from "@/schemas/create-team-schema"
 import { deleteTaskSchema } from "@/schemas/delete-task-schema"
 import { deleteTeamSchema } from "@/schemas/delete-team-schema"
+import { getHistoryTaskSchema } from "@/schemas/get-history-task-schema"
 import {
   getTasksParamsSchema,
   getTasksQuerySchema,
@@ -153,4 +154,12 @@ teamRoutes.patch(
     body: updateTaskStatusBodySchema,
   }),
   taskController.updateStatus,
+)
+teamRoutes.get(
+  "/:teamId/tasks/:taskId/history",
+  verifyUserRole("admin", "member"),
+  validationSchema({
+    params: getHistoryTaskSchema,
+  }),
+  taskController.history,
 )

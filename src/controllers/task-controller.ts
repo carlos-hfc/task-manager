@@ -11,6 +11,7 @@ import {
   createTaskParamsSchema,
 } from "@/schemas/create-task-schema"
 import { deleteTaskSchema } from "@/schemas/delete-task-schema"
+import { getHistoryTaskSchema } from "@/schemas/get-history-task-schema"
 import {
   getTasksParamsSchema,
   getTasksQuerySchema,
@@ -258,5 +259,45 @@ export class TaskController {
     })
 
     return response.sendStatus(204)
+  }
+
+  async history(
+    request: Request<z.infer<typeof getHistoryTaskSchema>>,
+    response: Response,
+  ) {
+    const { taskId, teamId } = request.params
+
+    const task = await prisma.task.findUnique({
+      where: {
+        id: taskId,
+        teamId,
+      },
+      include: {
+        taskHistories: {
+          orderBy: {
+            createdAt: "asc",
+          },
+          select: {
+            id: true,
+            oldStatus: true,
+            newStatus: true,
+            createdAt: true,
+          },
+        },
+        assignedTo: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+          },
+        },
+      },
+    })
+
+    if (!task) {
+      throw new AppError("Task not found", 404)
+    }
+
+    return response.json({ task })
   }
 }
